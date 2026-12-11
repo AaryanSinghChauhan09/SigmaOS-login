@@ -1,0 +1,4 @@
+[component]
+name="SigmaOS-login"
+tier=1
+language="rust"
