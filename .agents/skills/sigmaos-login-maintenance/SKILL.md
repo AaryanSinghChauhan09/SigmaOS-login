@@ -1,6 +1,6 @@
 ---
 name: sigmaos-login-maintenance
-description: Maintain SigmaOS-login (system): Maintain SigmaOS-login implementation, tests, security, and SigmaOS fleet parity.
+description: "Maintain SigmaOS-login (system): Maintain SigmaOS-login implementation, tests, security, and SigmaOS fleet parity."
 ---
 
 # SigmaOS-login Maintenance & Parity Skill
