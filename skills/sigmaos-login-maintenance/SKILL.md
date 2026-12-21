@@ -25,12 +25,12 @@ Use this skill whenever modifying `SigmaOS-login` code, tests, manifests, or doc
 
 ## 2. Current Status
 
-- **Working State:** Implemented — see STATUS.md
-- **Maturity:** See STATUS.md
+- **Working State:** Scaffold — minimal implementation, not yet feature-complete
+- **Maturity:** Scaffold
 - **Test Evidence:** 3 cargo #[test] cases; see STATUS.md for verification evidence
 - **Next Milestone:** See STATUS.md §1 and wiki REMAINING_WORK.md backlog
 - **CI Workflows:** see .github/workflows/
-- **Git State:** `main` @ 60d849c; uncommitted changes present
+- **Git State:** `main` @ fd474d6
 
 ## 3. Rules & Guidelines
 
