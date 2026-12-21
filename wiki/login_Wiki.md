@@ -1,6 +1,6 @@
 # SigmaOS-login Component Wiki
 
-SigmaOS SigmaOS-login component
+Login/session component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity
 
 ## Overview
 
