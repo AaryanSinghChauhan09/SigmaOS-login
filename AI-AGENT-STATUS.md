@@ -7,11 +7,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-login
-- **Description:** (no description)
+- **Description:** Login/session component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity
 - **Implementation:** Rust crate — 1 source file(s), ~56 LOC
 - **Language:** rust · **Maturity:** unknown
 - **Tests:** no `tests/` dir · **CI workflows:** 1
-- **Last commit:** docs: normalize AGENTS.md title to repo name (2026-12-20)
+- **Last commit:** docs(readme): state scaffold status honestly (2026-12-20)
 - **Working tree:** clean
 
 ## Connection status
