@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-login
 - **Description:** Login/session component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity
-- **Implementation:** Rust crate — 1 source file(s), ~56 LOC
+- **Implementation:** Rust — 1 source file(s), ~56 LOC + 1 shell script(s), ~78 LOC
 - **Language:** rust · **Maturity:** unknown
 - **Tests:** no `tests/` dir · **CI workflows:** 1
 - **Last commit:** docs(contributing): replace stub with fleet-standard guide (2026-12-21)
