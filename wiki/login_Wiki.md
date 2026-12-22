@@ -6,7 +6,7 @@ Login/session component for SigmaOS — currently a minimal scaffold; see STATUS
 
 SigmaOS-login is a SigmaOS component. **Language:** rust · **Tier:** 1
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-login`
 
 **Depends on:** (none)
 

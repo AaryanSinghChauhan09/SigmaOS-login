@@ -4,6 +4,10 @@ description = "Login/session component for SigmaOS — currently a minimal scaff
 tier=1
 language="rust"
 
+[contract]
+provides = ["sigmaos-login"]
+depends_on = []
+
 [maturity]
 status = "Scaffold"
 test_evidence = "cargo test"

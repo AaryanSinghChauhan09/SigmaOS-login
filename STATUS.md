@@ -11,7 +11,7 @@
 
 ## 2. Connections
 
-- **Provides:** None declared
+- **Provides:** sigmaos-login
 - **Depends On:** None declared
 
 ## 3. AI Agent Rules & Competitor Parity
