@@ -2,7 +2,7 @@
 
 Welcome to the SigmaOS-login documentation.
 
-Login/session component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity.
+Console login/authentication for SigmaOS — crypt(3) password verification (sha512crypt/md5crypt, pure Rust), /etc/passwd+/etc/shadow lookup, login-shell spawn.
 
 ## Pages
 
