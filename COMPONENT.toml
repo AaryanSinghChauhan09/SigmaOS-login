@@ -1,6 +1,7 @@
 [component]
 name="SigmaOS-login"
 description = "Console login/authentication for SigmaOS — crypt(3) password verification (sha512crypt/md5crypt, pure Rust), /etc/passwd+/etc/shadow lookup, login-shell spawn"
+license = "GPL-3.0-or-later"
 tier=1
 language="rust"
 
