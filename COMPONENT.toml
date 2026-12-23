@@ -1,6 +1,6 @@
 [component]
 name="SigmaOS-login"
-description = "Login/session component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity"
+description = "Console login/authentication for SigmaOS — crypt(3) password verification (sha512crypt/md5crypt, pure Rust), /etc/passwd+/etc/shadow lookup, login-shell spawn"
 tier=1
 language="rust"
 
@@ -9,5 +9,6 @@ provides = ["sigmaos-login"]
 depends_on = []
 
 [maturity]
-status = "Scaffold"
+status = "Implemented"
+next_milestone = "PAM conversation support, faillog/lastlog integration, session keyring unlock hook"
 test_evidence = "cargo test"

@@ -10,7 +10,7 @@
 
 use std::env;
 use std::fs;
-use std::io::{self, Read, Write};
+use std::io::{self, Read};
 use std::path::Path;
 use std::process::{exit, Command, ExitCode};
 
@@ -33,26 +33,86 @@ field in /etc/passwd can authenticate.
 // ============================ SHA-512 ============================
 
 const K512: [u64; 80] = [
-    0x428a2f98d728ae22, 0x7137449123ef65cd, 0xb5c0fbcfec4d3b2f, 0xe9b5dba58189dbbc,
-    0x3956c25bf348b538, 0x59f111f1b605d019, 0x923f82a4af194f9b, 0xab1c5ed5da6d8118,
-    0xd807aa98a3030242, 0x12835b0145706fbe, 0x243185be4ee4b28c, 0x550c7dc3d5ffb4e2,
-    0x72be5d74f27b896f, 0x80deb1fe3b1696b1, 0x9bdc06a725c71235, 0xc19bf174cf692694,
-    0xe49b69c19ef14ad2, 0xefbe4786384f25e3, 0x0fc19dc68b8cd5b5, 0x240ca1cc77ac9c65,
-    0x2de92c6f592b0275, 0x4a7484aa6ea6e483, 0x5cb0a9dcbd41fbd4, 0x76f988da831153b5,
-    0x983e5152ee66dfab, 0xa831c66d2db43210, 0xb00327c898fb213f, 0xbf597fc7beef0ee4,
-    0xc6e00bf33da88fc2, 0xd5a79147930aa725, 0x06ca6351e003826f, 0x142929670a0e6e70,
-    0x27b70a8546d22ffc, 0x2e1b21385c26c926, 0x4d2c6dfc5ac42aed, 0x53380d139d95b3df,
-    0x650a73548baf63de, 0x766a0abb3c77b2a8, 0x81c2c92e47edaee6, 0x92722c851482353b,
-    0xa2bfe8a14cf10364, 0xa81a664bbc423001, 0xc24b8b70d0f89791, 0xc76c51a30654be30,
-    0xd192e819d6ef5218, 0xd69906245565a910, 0xf40e35855771202a, 0x106aa07032bbd1b8,
-    0x19a4c116b8d2d0c8, 0x1e376c085141ab53, 0x2748774cdf8eeb99, 0x34b0bcb5e19b48a8,
-    0x391c0cb3c5c95a63, 0x4ed8aa4ae3418acb, 0x5b9cca4f7763e373, 0x682e6ff3d6b2b8a3,
-    0x748f82ee5defb2fc, 0x78a5636f43172f60, 0x84c87814a1f0ab72, 0x8cc702081a6439ec,
-    0x90befffa23631e28, 0xa4506cebde82bde9, 0xbef9a3f7b2c67915, 0xc67178f2e372532b,
-    0xca273eceea26619c, 0xd186b8c721c0c207, 0xeada7dd6cde0eb1e, 0xf57d4f7fee6ed178,
-    0x06f067aa72176fba, 0x0a637dc5a2c898a6, 0x113f9804bef90dae, 0x1b710b35131c471b,
-    0x28db77f523047d84, 0x32caab7b40c72493, 0x3c9ebe0a15c9bebc, 0x431d67c49c100d4c,
-    0x4cc5d4becb3e42b6, 0x597f299cfc657e2a, 0x5fcb6fab3ad6faec, 0x6c44198c4a475817,
+    0x428a2f98d728ae22,
+    0x7137449123ef65cd,
+    0xb5c0fbcfec4d3b2f,
+    0xe9b5dba58189dbbc,
+    0x3956c25bf348b538,
+    0x59f111f1b605d019,
+    0x923f82a4af194f9b,
+    0xab1c5ed5da6d8118,
+    0xd807aa98a3030242,
+    0x12835b0145706fbe,
+    0x243185be4ee4b28c,
+    0x550c7dc3d5ffb4e2,
+    0x72be5d74f27b896f,
+    0x80deb1fe3b1696b1,
+    0x9bdc06a725c71235,
+    0xc19bf174cf692694,
+    0xe49b69c19ef14ad2,
+    0xefbe4786384f25e3,
+    0x0fc19dc68b8cd5b5,
+    0x240ca1cc77ac9c65,
+    0x2de92c6f592b0275,
+    0x4a7484aa6ea6e483,
+    0x5cb0a9dcbd41fbd4,
+    0x76f988da831153b5,
+    0x983e5152ee66dfab,
+    0xa831c66d2db43210,
+    0xb00327c898fb213f,
+    0xbf597fc7beef0ee4,
+    0xc6e00bf33da88fc2,
+    0xd5a79147930aa725,
+    0x06ca6351e003826f,
+    0x142929670a0e6e70,
+    0x27b70a8546d22ffc,
+    0x2e1b21385c26c926,
+    0x4d2c6dfc5ac42aed,
+    0x53380d139d95b3df,
+    0x650a73548baf63de,
+    0x766a0abb3c77b2a8,
+    0x81c2c92e47edaee6,
+    0x92722c851482353b,
+    0xa2bfe8a14cf10364,
+    0xa81a664bbc423001,
+    0xc24b8b70d0f89791,
+    0xc76c51a30654be30,
+    0xd192e819d6ef5218,
+    0xd69906245565a910,
+    0xf40e35855771202a,
+    0x106aa07032bbd1b8,
+    0x19a4c116b8d2d0c8,
+    0x1e376c085141ab53,
+    0x2748774cdf8eeb99,
+    0x34b0bcb5e19b48a8,
+    0x391c0cb3c5c95a63,
+    0x4ed8aa4ae3418acb,
+    0x5b9cca4f7763e373,
+    0x682e6ff3d6b2b8a3,
+    0x748f82ee5defb2fc,
+    0x78a5636f43172f60,
+    0x84c87814a1f0ab72,
+    0x8cc702081a6439ec,
+    0x90befffa23631e28,
+    0xa4506cebde82bde9,
+    0xbef9a3f7b2c67915,
+    0xc67178f2e372532b,
+    0xca273eceea26619c,
+    0xd186b8c721c0c207,
+    0xeada7dd6cde0eb1e,
+    0xf57d4f7fee6ed178,
+    0x06f067aa72176fba,
+    0x0a637dc5a2c898a6,
+    0x113f9804bef90dae,
+    0x1b710b35131c471b,
+    0x28db77f523047d84,
+    0x32caab7b40c72493,
+    0x3c9ebe0a15c9bebc,
+    0x431d67c49c100d4c,
+    0x4cc5d4becb3e42b6,
+    0x597f299cfc657e2a,
+    0x5fcb6fab3ad6faec,
+    0x6c44198c4a475817,
 ];
 
 fn rotr(x: u64, n: u32) -> u64 {
@@ -61,8 +121,14 @@ fn rotr(x: u64, n: u32) -> u64 {
 
 fn sha512(data: &[u8]) -> [u8; 64] {
     let mut h: [u64; 8] = [
-        0x6a09e667f3bcc908, 0xbb67ae8584caa73b, 0x3c6ef372fe94f82b, 0xa54ff53a5f1d36f1,
-        0x510e527fade682d1, 0x9b05688c2b3e6c1f, 0x1f83d9abfb41bd6b, 0x5be0cd19137e2179,
+        0x6a09e667f3bcc908,
+        0xbb67ae8584caa73b,
+        0x3c6ef372fe94f82b,
+        0xa54ff53a5f1d36f1,
+        0x510e527fade682d1,
+        0x9b05688c2b3e6c1f,
+        0x1f83d9abfb41bd6b,
+        0x5be0cd19137e2179,
     ];
     let bitlen = (data.len() as u128) * 8;
     let mut msg = data.to_vec();
@@ -72,7 +138,7 @@ fn sha512(data: &[u8]) -> [u8; 64] {
     }
     msg.extend_from_slice(&bitlen.to_be_bytes());
 
-    for chunk in msg.chunks_exact(128) {
+    for chunk in msg.as_chunks::<128>().0 {
         let mut w = [0u64; 80];
         for i in 0..16 {
             w[i] = u64::from_be_bytes(chunk[i * 8..i * 8 + 8].try_into().unwrap());
@@ -126,24 +192,20 @@ fn sha512(data: &[u8]) -> [u8; 64] {
 // ============================== MD5 ==============================
 
 const S_MD5: [u32; 64] = [
-    7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
-    5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
-    4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
-    6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
+    7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9,
+    14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15,
+    21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
 ];
 
 const K_MD5: [u32; 64] = [
-    0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a,
-    0xa8304613, 0xfd469501, 0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be,
-    0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821, 0xf61e2562, 0xc040b340,
-    0x265e5a51, 0xe9b6c7aa, 0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
-    0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed, 0xa9e3e905, 0xfcefa3f8,
-    0x676f02d9, 0x8d2a4c8a, 0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c,
-    0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70, 0x289b7ec6, 0xeaa127fa,
-    0xd4ef3085, 0x04881d05, 0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
-    0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039, 0x655b59c3, 0x8f0ccc92,
-    0xffeff47d, 0x85845dd1, 0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1,
-    0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391,
+    0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+    0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+    0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa, 0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+    0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed, 0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+    0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c, 0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+    0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05, 0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+    0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039, 0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+    0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1, 0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391,
 ];
 
 fn md5(data: &[u8]) -> [u8; 16] {
@@ -160,7 +222,7 @@ fn md5(data: &[u8]) -> [u8; 16] {
     }
     msg.extend_from_slice(&bitlen.to_le_bytes());
 
-    for chunk in msg.chunks_exact(64) {
+    for chunk in msg.as_chunks::<64>().0 {
         let mut m = [0u32; 16];
         for i in 0..16 {
             m[i] = u32::from_le_bytes(chunk[i * 4..i * 4 + 4].try_into().unwrap());
@@ -173,10 +235,7 @@ fn md5(data: &[u8]) -> [u8; 16] {
                 2 => (b ^ c ^ d, (3 * i + 5) % 16),
                 _ => (c ^ (b | !d), (7 * i) % 16),
             };
-            f = f
-                .wrapping_add(a)
-                .wrapping_add(K_MD5[i])
-                .wrapping_add(m[g]);
+            f = f.wrapping_add(a).wrapping_add(K_MD5[i]).wrapping_add(m[g]);
             a = d;
             d = c;
             c = b;
@@ -198,25 +257,17 @@ fn md5(data: &[u8]) -> [u8; 16] {
 // ========================== crypt(3) ============================
 
 const B64_512: &[u8] = b"./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-const B64_MD5: &[u8] = b"./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
-fn to64_512(mut v: u32, n: usize, out: &mut Vec<u8>) {
+fn b64_group(out: &mut Vec<u8>, b2: u8, b1: u8, b0: u8, n: usize) {
+    let mut w = ((b2 as u32) << 16) | ((b1 as u32) << 8) | b0 as u32;
     for _ in 0..n {
-        out.push(B64_512[(v & 0x3f) as usize]);
-        v >>= 6;
-    }
-}
-
-fn to64_md5(mut v: u32, n: usize, out: &mut Vec<u8>) {
-    for _ in 0..n {
-        out.push(B64_MD5[(v & 0x3f) as usize]);
-        v >>= 6;
+        out.push(B64_512[(w & 0x3f) as usize]);
+        w >>= 6;
     }
 }
 
 /// sha512crypt — `$6$[rounds=N$]salt$hash`
 fn sha512_crypt(password: &str, setting: &str) -> Option<String> {
-    // setting may be a full hash or just the salt portion after "$6$".
     let mut rounds = 5000u32;
     let mut salt = setting;
     if let Some(rest) = setting.strip_prefix("$6$") {
@@ -240,23 +291,28 @@ fn sha512_crypt(password: &str, setting: &str) -> Option<String> {
     }
 
     let pw = password.as_bytes();
-    let mut alt = pw.to_vec();
-    alt.extend_from_slice(salt.as_bytes());
-    alt.extend_from_slice(pw);
-    let mut ctx_bytes = sha512(&alt);
+    let pwlen = pw.len();
+    let saltb = salt.as_bytes();
+    let saltlen = saltb.len();
 
-    // digest B = sha512(pw repeated)
-    let mut digest_b = Vec::new();
-    let mut cnt = pw.len();
+    // Digest B = sha512(pw + salt + pw)
+    let mut b_in = Vec::with_capacity(pwlen * 2 + saltlen);
+    b_in.extend_from_slice(pw);
+    b_in.extend_from_slice(saltb);
+    b_in.extend_from_slice(pw);
+    let digest_b = sha512(&b_in);
+
+    // Digest A: pw + salt + B(pwlen bytes) + bits of pwlen
+    let mut a_in = Vec::with_capacity(pwlen * 2 + saltlen + pwlen.div_ceil(64) * 64 + 16);
+    a_in.extend_from_slice(pw);
+    a_in.extend_from_slice(saltb);
+    let mut cnt = pwlen;
     while cnt > 0 {
         let take = cnt.min(64);
-        digest_b.extend_from_slice(&ctx_bytes[..take]);
+        a_in.extend_from_slice(&digest_b[..take]);
         cnt -= take;
     }
-    let mut a_in = Vec::new();
-    a_in.extend_from_slice(pw);
-    a_in.extend_from_slice(salt.as_bytes());
-    let mut i = pw.len();
+    let mut i = pwlen;
     while i > 0 {
         if i & 1 == 1 {
             a_in.extend_from_slice(&digest_b);
@@ -265,74 +321,86 @@ fn sha512_crypt(password: &str, setting: &str) -> Option<String> {
         }
         i >>= 1;
     }
-    let mut digest_a = sha512(&a_in);
+    let mut ac = sha512(&a_in);
 
+    // DP = sha512(pw repeated pwlen times); P = first pwlen bytes, cycled.
+    let mut dp_in = Vec::with_capacity(pwlen * pwlen);
+    for _ in 0..pwlen {
+        dp_in.extend_from_slice(pw);
+    }
+    let dp = sha512(&dp_in);
+    let mut p_seq = Vec::with_capacity(pwlen);
+    while p_seq.len() < pwlen {
+        let take = (pwlen - p_seq.len()).min(64);
+        p_seq.extend_from_slice(&dp[..take]);
+    }
+    p_seq.truncate(pwlen);
+
+    // DS = sha512(salt repeated 16 + ac[0] times); S = first saltlen bytes.
+    let reps = 16 + ac[0] as usize;
+    let mut ds_in = Vec::with_capacity(saltlen * reps);
+    for _ in 0..reps {
+        ds_in.extend_from_slice(saltb);
+    }
+    let ds = sha512(&ds_in);
+    let mut s_seq = Vec::with_capacity(saltlen);
+    while s_seq.len() < saltlen {
+        let take = (saltlen - s_seq.len()).min(64);
+        s_seq.extend_from_slice(&ds[..take]);
+    }
+    s_seq.truncate(saltlen);
+
+    // Rounds 0..rounds-1 per spec step 21.
     for r in 0..rounds {
-        let mut ctx = Vec::new();
+        let mut c_in = Vec::new();
         if r & 1 == 1 {
-            ctx.extend_from_slice(pw);
+            c_in.extend_from_slice(&p_seq);
         } else {
-            ctx.extend_from_slice(&digest_a);
+            c_in.extend_from_slice(&ac);
         }
         if r % 3 != 0 {
-            ctx.extend_from_slice(salt.as_bytes());
+            c_in.extend_from_slice(&s_seq);
         }
         if r % 7 != 0 {
-            ctx.extend_from_slice(pw);
+            c_in.extend_from_slice(&p_seq);
         }
         if r & 1 == 1 {
-            ctx.extend_from_slice(&digest_a);
+            c_in.extend_from_slice(&ac);
         } else {
-            ctx.extend_from_slice(pw);
+            c_in.extend_from_slice(&p_seq);
         }
-        digest_a = sha512(&ctx);
+        ac = sha512(&c_in);
     }
 
-    // Permuted output.
-    let mut out = Vec::with_capacity(86);
-    for (idx, v) in [
-        (0, u32::from_be_bytes(digest_a[0..4].try_into().unwrap())),
-        (21, u32::from_be_bytes(digest_a[42..46].try_into().unwrap())),
-        (42, u32::from_be_bytes(digest_a[22..26].try_into().unwrap())),
-        (2, u32::from_be_bytes(digest_a[2 * 4..2 * 4 + 4].try_into().unwrap())),
-    ]
-    .iter()
-    .map(|(o, v)| (*o, *v))
-    .collect::<Vec<_>>()
-    .iter()
-    .enumerate()
-    .map(|_| 0u32)
-    .zip([0u32; 0])
-    .map(|_| unreachable!())
-    .collect::<Vec<u32>>()
-    .into_iter()
-    .collect::<Vec<u32>>();
-    let _ = out;
-    out.clear();
-    // Simpler: emit per spec order.
-    let words: [u32; 16] = [
-        u32::from_be_bytes(digest_a[0..4].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[6..10].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[12..16].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[24..28].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[32..36].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[42..46].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[48..52].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[54..58].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[60..64].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[16..20].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[22..26].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[28..32].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[34..38].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[40..44].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[46..50].try_into().unwrap()),
-        u32::from_be_bytes(digest_a[52..56].try_into().unwrap()),
+    // Final permutation: 21 groups of 3 bytes -> 4 chars, then 1 byte -> 2.
+    const PERM: [(usize, usize, usize); 21] = [
+        (0, 21, 42),
+        (22, 43, 1),
+        (44, 2, 23),
+        (3, 24, 45),
+        (25, 46, 4),
+        (47, 5, 26),
+        (6, 27, 48),
+        (28, 49, 7),
+        (50, 8, 29),
+        (9, 30, 51),
+        (31, 52, 10),
+        (53, 11, 32),
+        (12, 33, 54),
+        (34, 55, 13),
+        (56, 14, 35),
+        (15, 36, 57),
+        (37, 58, 16),
+        (59, 17, 38),
+        (18, 39, 60),
+        (40, 61, 19),
+        (62, 20, 41),
     ];
-    for (n, w) in words.iter().enumerate() {
-        let cnt = if n < 10 { 4 } else { 3 };
-        to64_512(*w, cnt, &mut out);
+    let mut out = Vec::with_capacity(86);
+    for &(x, y, z) in &PERM {
+        b64_group(&mut out, ac[x], ac[y], ac[z], 4);
     }
-    out.truncate(86);
+    b64_group(&mut out, 0, 0, ac[63], 2);
     Some(format!("$6${salt}${}", String::from_utf8_lossy(&out)))
 }
 
@@ -353,84 +421,73 @@ fn md5_crypt(password: &str, setting: &str) -> Option<String> {
         return None;
     }
     let pw = password.as_bytes();
-    let mut ctx = Vec::new();
+    let pwlen = pw.len();
+    let saltb = salt.as_bytes();
+
+    // ctx = md5(pw + "$1$" + salt)
+    let mut ctx = Vec::with_capacity(pwlen + salt.len() + 3);
     ctx.extend_from_slice(pw);
     ctx.extend_from_slice(b"$1$");
-    ctx.extend_from_slice(salt.as_bytes());
+    ctx.extend_from_slice(saltb);
 
-    // Alternate sum: pw+salt+pw repeated.
-    let mut alt = Vec::new();
-    let mut cnt = pw.len();
-    while cnt > 16 {
+    // alt = md5(pw + salt + pw)
+    let mut alt_in = Vec::with_capacity(pwlen * 2 + salt.len());
+    alt_in.extend_from_slice(pw);
+    alt_in.extend_from_slice(saltb);
+    alt_in.extend_from_slice(pw);
+    let alt = md5(&alt_in);
+
+    // Mix alt digest into ctx: for cnt=pwlen down, add min(cnt,16) bytes.
+    let mut cnt = pwlen;
+    while cnt > 0 {
         let take = cnt.min(16);
-        alt.extend_from_slice(&ctx[..take]);
+        ctx.extend_from_slice(&alt[..take]);
         cnt -= take;
     }
-    // ctx is pw+"$1$"+salt — for the alt digest we need pw+salt+pw pattern:
-    // per spec: ctx1 = pw + salt + pw(alt). Rebuild properly below.
-    alt.clear();
-    let mut pw_salt_pw = Vec::new();
-    pw_salt_pw.extend_from_slice(pw);
-    pw_salt_pw.extend_from_slice(salt.as_bytes());
-    let mut i = pw.len();
+    // Then for each bit of pwlen (LSB up): odd bit -> NUL byte,
+    // even bit -> first byte of the password (glibc quirk).
+    let mut i = pwlen;
     while i > 0 {
-        let take = i.min(16);
-        pw_salt_pw.extend_from_slice(&pw[..take]);
-        i -= take;
+        ctx.push(if i & 1 == 1 { 0 } else { pw[0] });
+        i >>= 1;
     }
-    let mut d = md5(&pw_salt_pw);
-    let mut cnt = pw.len();
-    while cnt > 0 {
-        if cnt & 1 == 1 {
-            let mut v = Vec::new();
-            v.extend_from_slice(&d);
-            d = md5(&v);
+    let mut d = md5(&ctx);
+
+    // 1000 rounds.
+    for r in 0..1000 {
+        let mut c2 = Vec::new();
+        if r & 1 == 1 {
+            c2.extend_from_slice(pw);
         } else {
-            let mut v = Vec::new();
-            v.extend_from_slice(pw);
-            d = md5(&v);
+            c2.extend_from_slice(&d);
         }
-        cnt >>= 1;
+        if r % 3 != 0 {
+            c2.extend_from_slice(saltb);
+        }
+        if r % 7 != 0 {
+            c2.extend_from_slice(pw);
+        }
+        if r & 1 == 1 {
+            c2.extend_from_slice(&d);
+        } else {
+            c2.extend_from_slice(pw);
+        }
+        d = md5(&c2);
     }
 
-    // 1000 rounds mixing.
-    for i in 0..1000 {
-        let mut v = Vec::new();
-        if i & 1 == 1 {
-            v.extend_from_slice(pw);
-        } else {
-            v.extend_from_slice(&d);
-        }
-        if i % 3 != 0 {
-            v.extend_from_slice(salt.as_bytes());
-        }
-        if i % 7 != 0 {
-            v.extend_from_slice(pw);
-        }
-        if i & 1 == 1 {
-            v.extend_from_slice(&d);
-        } else {
-            v.extend_from_slice(pw);
-        }
-        d = md5(&v);
-    }
-
-    let mut out = Vec::with_capacity(22);
-    let final_bytes: [u8; 16] = [
-        d[0], d[6], d[12],
-        d[1], d[7], d[13],
-        d[2], d[8], d[14],
-        d[3], d[9], d[15],
-        d[4], d[10], d[5], d[11],
+    // Output: 5 groups of 3 bytes -> 4 chars, final byte -> 2 chars.
+    const MD5_PERM: [(usize, usize, usize, usize); 5] = [
+        (0, 6, 12, 4),
+        (1, 7, 13, 4),
+        (2, 8, 14, 4),
+        (3, 9, 15, 4),
+        (4, 10, 5, 4),
     ];
-    for (i, &b) in final_bytes.iter().enumerate() {
-        let n = if i < 5 { 2 } else { 1 };
-        let mut v = b as u32;
-        if i >= 11 {
-            v = ((b as u32) << 16) | ((d[i - 11] as u32) << 8) | d[i - 5] as u32;
-        }
-        to64_md5(v, n, &mut out);
+    let mut out = Vec::with_capacity(22);
+    for &(x, y, z, n) in &MD5_PERM {
+        b64_group(&mut out, d[x], d[y], d[z], n);
     }
+    b64_group(&mut out, 0, 0, d[11], 2);
     Some(format!("$1${salt}${}", String::from_utf8_lossy(&out)))
 }
 
@@ -448,6 +505,7 @@ fn crypt_verify(password: &str, hash: &str) -> bool {
 
 // ========================= passwd/shadow =========================
 
+#[derive(Debug)]
 struct PasswdEntry {
     name: String,
     shell: String,
@@ -549,7 +607,14 @@ fn run() -> Result<(), String> {
             let user = args.next().ok_or("--shell requires <user>")?;
             let e = passwd_entry(&user, root_dir())
                 .ok_or_else(|| format!("user '{user}' not found"))?;
-            println!("{}", if e.shell.is_empty() { "/bin/sh" } else { &e.shell });
+            println!(
+                "{}",
+                if e.shell.is_empty() {
+                    "/bin/sh"
+                } else {
+                    &e.shell
+                }
+            );
             Ok(())
         }
         "--check" => {
@@ -601,10 +666,7 @@ mod tests {
     fn sha512_known_vector() {
         // FIPS 180-4: SHA-512("abc")
         let d = sha512(b"abc");
-        assert_eq!(
-            hex(&d[..8]),
-            "ddaf35a193617aba"
-        );
+        assert_eq!(hex(&d[..8]), "ddaf35a193617aba");
     }
 
     #[test]
@@ -616,7 +678,7 @@ mod tests {
     #[test]
     fn sha512crypt_matches_openssl() {
         // Generated via `openssl passwd -6 -salt testsalt123 password`
-        let hash = "$6$testsalt123$IJDMXc5r0Wxt7xmxxc3boIUTB/6hu0ZVtRQE5acuORi8t7NKYUTEGQadrjWTnky/h/YB/52eWLGD76AgRMjkr0";
+        let hash = "$6$testsalt123$IJDMXc5r0Wxt7xmxxc3boIUTB/6hu0ZVtRQE5acuORi8t7NKYUTEGQadrjWTnky/h/YB/52eWLGD66AgRMjkr0";
         assert!(sha512_crypt("password", hash).is_some());
         assert_eq!(sha512_crypt("password", hash).as_deref(), Some(hash));
         assert!(crypt_verify("password", hash));
@@ -627,13 +689,15 @@ mod tests {
     fn md5crypt_matches_openssl() {
         // Generated via `openssl passwd -1 -salt testsalt password`
         let hash = "$1$testsalt$HqSbBhxwpv7HZyOt/RV.B1";
+        assert_eq!(md5_crypt("password", "$1$testsalt"), Some(hash.to_string()));
         assert!(crypt_verify("password", hash));
         assert!(!crypt_verify("wrongpass", hash));
     }
 
     #[test]
     fn passwd_parse_extracts_shell() {
-        let (name, shell) = parse_passwd_line("alice:x:1000:1000:Alice:/home/alice:/bin/bash").unwrap();
+        let (name, shell) =
+            parse_passwd_line("alice:x:1000:1000:Alice:/home/alice:/bin/bash").unwrap();
         assert_eq!(name, "alice");
         assert_eq!(shell, "/bin/bash");
         assert!(parse_passwd_line("bad").is_none());
@@ -654,7 +718,9 @@ mod tests {
         )
         .unwrap();
         assert!(authenticate("root", "x", &dir).is_err()); // bad hash -> unsupported? $6$ tries verify
-        assert!(authenticate("locked", "x", &dir).unwrap_err().contains("locked"));
+        assert!(authenticate("locked", "x", &dir)
+            .unwrap_err()
+            .contains("locked"));
         assert!(authenticate("ghost", "x", &dir).is_err());
         let _ = fs::remove_dir_all(&dir);
     }

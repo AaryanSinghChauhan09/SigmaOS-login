@@ -1,6 +1,6 @@
 [package]
 name="sigmaos-login"
-version="0.1.0"
+version="0.2.0"
 edition="2021"
 license="GPL-3.0-or-later"
 description="Login/session component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity"
@@ -8,4 +8,4 @@ description="Login/session component for SigmaOS — currently a minimal scaffol
 name="sigmaos-login"
 path="src/main.rs"
 [dependencies]
-serde={version="1.0",features=["derive"]}
+
