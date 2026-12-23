@@ -29,6 +29,11 @@ cargo fmt --check
 
 Part of the SigmaOS multi-repository component ecosystem.
 
+## What's next
+
+- Implement the declared `[contract] provides` surface with real, tested code — no placeholders (see AGENTS.md).
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## See Also
 
 - [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector & registry
